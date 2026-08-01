@@ -1,8 +1,7 @@
 /**
- * Gifted Space LP - Main JavaScript v5.0
- * Vanilla JS, performance-first approach
- * "Pop & Warm — World-Class NPO" theme
- * Designed for psychological safety - no jarring effects
+ * Gifted Space LP — Main JavaScript v6.0 "Blue Hour & Lantern"
+ * Vanilla JS, performance-first. Designed for psychological safety —
+ * gentle motion only, full prefers-reduced-motion support.
  */
 
 (function () {
@@ -10,7 +9,7 @@
 
     // ---- Utilities ----
     function throttle(fn, wait) {
-        let last = 0;
+        var last = 0;
         return function () {
             var args = arguments;
             var now = Date.now();
@@ -25,94 +24,51 @@
         return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     }
 
-    // ---- Initialize Lucide Icons ----
-    function initIcons() {
-        if (typeof lucide !== 'undefined') {
-            lucide.createIcons();
-            document.querySelectorAll('svg.lucide').forEach(function (svg) {
-                svg.setAttribute('aria-hidden', 'true');
-            });
-        }
-    }
-
-    // ---- Navbar Scroll ----
+    // ---- Navbar scroll state ----
     function initNavbar() {
-        var navbar = document.getElementById('navbar');
-        if (!navbar) return;
+        var nav = document.getElementById('site-nav');
+        if (!nav) return;
 
         var onScroll = throttle(function () {
-            if (window.scrollY > 80) {
-                navbar.classList.add('scrolled');
-            } else {
-                navbar.classList.remove('scrolled');
-            }
+            nav.classList.toggle('scrolled', window.scrollY > 60);
         }, 100);
 
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
     }
 
-    // ---- Mobile Menu ----
+    // ---- Mobile menu ----
     function initMobileMenu() {
-        var btn = document.getElementById('menu-btn');
+        var btn = document.getElementById('nav-toggle');
         var menu = document.getElementById('mobile-menu');
         if (!btn || !menu) return;
 
         var isOpen = false;
 
-        function toggle() {
-            isOpen = !isOpen;
-            menu.classList.toggle('hidden', !isOpen);
-            menu.classList.toggle('flex', isOpen);
-            btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
-            menu.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
-            document.body.style.overflow = isOpen ? 'hidden' : '';
-
-            if (typeof lucide !== 'undefined') {
-                btn.innerHTML = '';
-                var newIcon = document.createElement('i');
-                newIcon.setAttribute('data-lucide', isOpen ? 'x' : 'menu');
-                newIcon.className = 'w-6 h-6';
-                btn.appendChild(newIcon);
-                lucide.createIcons({ nodes: [btn] });
-            }
+        function setState(open) {
+            isOpen = open;
+            menu.classList.toggle('open', open);
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            btn.setAttribute('aria-label', open ? 'メニューを閉じる' : 'メニューを開く');
+            menu.setAttribute('aria-hidden', open ? 'false' : 'true');
+            document.body.style.overflow = open ? 'hidden' : '';
         }
 
-        function close() {
-            if (!isOpen) return;
-            isOpen = false;
-            menu.classList.add('hidden');
-            menu.classList.remove('flex');
-            btn.setAttribute('aria-expanded', 'false');
-            menu.setAttribute('aria-hidden', 'true');
-            document.body.style.overflow = '';
-            btn.focus();
+        btn.addEventListener('click', function () { setState(!isOpen); });
 
-            if (typeof lucide !== 'undefined') {
-                btn.innerHTML = '';
-                var newIcon = document.createElement('i');
-                newIcon.setAttribute('data-lucide', 'menu');
-                newIcon.className = 'w-6 h-6';
-                btn.appendChild(newIcon);
-                lucide.createIcons({ nodes: [btn] });
-            }
-        }
-
-        btn.addEventListener('click', toggle);
         menu.querySelectorAll('a').forEach(function (link) {
-            link.addEventListener('click', close);
+            link.addEventListener('click', function () { setState(false); });
         });
+
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && isOpen) {
                 e.stopImmediatePropagation();
-                close();
+                setState(false);
+                btn.focus();
             }
         });
-        menu.addEventListener('click', function (e) {
-            if (e.target === menu) close();
-        });
 
-        // Focus trap
+        // Focus trap while open
         menu.addEventListener('keydown', function (e) {
             if (e.key !== 'Tab' || !isOpen) return;
             var focusable = menu.querySelectorAll('a, button, [tabindex]:not([tabindex="-1"])');
@@ -129,15 +85,12 @@
         });
     }
 
-    // ---- Scroll Reveal (supports .reveal, .reveal-left, .reveal-right) ----
+    // ---- Scroll reveal ----
     function initReveal() {
-        var selectors = '.reveal, .reveal-left, .reveal-right';
-        var elements = document.querySelectorAll(selectors);
+        var elements = document.querySelectorAll('.reveal, .reveal-left, .reveal-right');
 
         if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') {
-            elements.forEach(function (el) {
-                el.classList.add('revealed');
-            });
+            elements.forEach(function (el) { el.classList.add('revealed'); });
             return;
         }
 
@@ -148,20 +101,17 @@
                     observer.unobserve(entry.target);
                 }
             });
-        }, {
-            threshold: 0.08,
-            rootMargin: '0px 0px -40px 0px'
-        });
+        }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
 
-        elements.forEach(function (el) {
-            observer.observe(el);
-        });
+        elements.forEach(function (el) { observer.observe(el); });
     }
 
-    // ---- Smooth Scroll ----
-    function initSmoothScroll() {
+    // ---- In-page anchors: focus management only ----
+    // Scrolling itself is CSS-driven (scroll-behavior + scroll-padding-top),
+    // so the browser keeps native hash updates, history and deep links.
+    function initAnchorFocus() {
         document.querySelectorAll('a[href^="#"]').forEach(function (link) {
-            link.addEventListener('click', function (e) {
+            link.addEventListener('click', function () {
                 var targetId = this.getAttribute('href');
                 if (!targetId || targetId === '#') return;
 
@@ -169,175 +119,73 @@
                 try {
                     target = document.querySelector(targetId);
                 } catch (err) {
-                    return; // invalid selector in href
+                    return;
                 }
                 if (!target) return;
 
-                e.preventDefault();
-                var offset = 80;
-                var targetPosition = target.getBoundingClientRect().top + window.scrollY - offset;
-
-                if (prefersReducedMotion()) {
-                    window.scrollTo(0, targetPosition);
-                } else {
-                    window.scrollTo({ top: targetPosition, behavior: 'smooth' });
-                }
-
                 target.setAttribute('tabindex', '-1');
-                target.focus({ preventScroll: true });
+                requestAnimationFrame(function () {
+                    target.focus({ preventScroll: true });
+                });
             });
         });
     }
 
-    // ---- Tab System ----
-    function initTabs() {
-        var tabBtns = document.querySelectorAll('.tab-btn');
-        var tabPanels = document.querySelectorAll('.tab-panel');
-
-        tabBtns.forEach(function (btn) {
-            btn.addEventListener('click', function () {
-                var targetId = this.getAttribute('aria-controls');
-
-                // Deactivate all
-                tabBtns.forEach(function (b) {
-                    b.classList.remove('active');
-                    b.setAttribute('aria-selected', 'false');
-                    b.setAttribute('tabindex', '-1');
-                });
-                tabPanels.forEach(function (p) {
-                    p.classList.remove('active');
-                });
-
-                // Activate selected
-                this.classList.add('active');
-                this.setAttribute('aria-selected', 'true');
-                this.setAttribute('tabindex', '0');
-                var panel = document.getElementById(targetId);
-                if (panel) panel.classList.add('active');
-            });
-        });
-
-        // Keyboard navigation for tabs
-        var tabList = document.querySelector('[role="tablist"]');
-        if (tabList) {
-            tabList.addEventListener('keydown', function (e) {
-                var tabs = Array.from(tabList.querySelectorAll('[role="tab"]'));
-                var index = tabs.indexOf(document.activeElement);
-                if (index < 0) return;
-
-                if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                    e.preventDefault();
-                    var next = e.key === 'ArrowRight' ? (index + 1) % tabs.length : (index - 1 + tabs.length) % tabs.length;
-                    tabs[next].focus();
-                    tabs[next].click();
-                }
-            });
-        }
-    }
-
-    // ---- FAQ Accordion ----
+    // ---- FAQ accordion ----
+    // Progressive enhancement: answers are visible in static HTML (no-js);
+    // JS collapses everything except the initially-open item.
     function initFAQ() {
-        var faqItems = document.querySelectorAll('.faq-item');
+        var items = document.querySelectorAll('.faq-item');
 
-        faqItems.forEach(function (item) {
+        items.forEach(function (item) {
             var trigger = item.querySelector('.faq-trigger');
             var answer = item.querySelector('.faq-answer');
             if (!trigger || !answer) return;
 
-            trigger.addEventListener('click', function () {
-                var isOpen = !answer.classList.contains('hidden');
+            if (!item.classList.contains('open')) {
+                answer.hidden = true;
+                trigger.setAttribute('aria-expanded', 'false');
+            }
 
-                // Close all other items
-                faqItems.forEach(function (other) {
-                    if (other !== item) {
-                        var otherAnswer = other.querySelector('.faq-answer');
-                        var otherTrigger = other.querySelector('.faq-trigger');
-                        if (otherAnswer && !otherAnswer.classList.contains('hidden')) {
-                            otherAnswer.classList.add('hidden');
-                            other.classList.remove('open');
-                            if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
-                        }
+            trigger.addEventListener('click', function () {
+                var isOpen = !answer.hidden;
+
+                items.forEach(function (other) {
+                    if (other === item) return;
+                    var otherAnswer = other.querySelector('.faq-answer');
+                    var otherTrigger = other.querySelector('.faq-trigger');
+                    if (otherAnswer && !otherAnswer.hidden) {
+                        otherAnswer.hidden = true;
+                        other.classList.remove('open');
+                        if (otherTrigger) otherTrigger.setAttribute('aria-expanded', 'false');
                     }
                 });
 
-                // Toggle current
-                if (isOpen) {
-                    answer.classList.add('hidden');
-                    item.classList.remove('open');
-                    trigger.setAttribute('aria-expanded', 'false');
-                } else {
-                    answer.classList.remove('hidden');
-                    item.classList.add('open');
-                    trigger.setAttribute('aria-expanded', 'true');
-                }
+                answer.hidden = isOpen;
+                item.classList.toggle('open', !isOpen);
+                trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
             });
         });
     }
 
-    // ---- Counter Animation ----
-    function initCounters() {
-        var counters = document.querySelectorAll('.counter');
-        if (counters.length === 0) return;
-
-        if (prefersReducedMotion()) {
-            counters.forEach(function (el) { el.textContent = el.dataset.target || '0'; });
-            return;
-        }
-
-        if (typeof IntersectionObserver === 'undefined') {
-            counters.forEach(function (el) { el.textContent = el.dataset.target || '0'; });
-            return;
-        }
-
-        var observer = new IntersectionObserver(function (entries) {
-            entries.forEach(function (entry) {
-                if (entry.isIntersecting) {
-                    animateCounter(entry.target);
-                    observer.unobserve(entry.target);
-                }
-            });
-        }, { threshold: 0.5 });
-
-        counters.forEach(function (el) { observer.observe(el); });
-    }
-
-    function animateCounter(el) {
-        var target = parseInt(el.dataset.target, 10);
-        if (isNaN(target)) { el.textContent = el.dataset.target || '0'; return; }
-        var duration = 2000;
-        var start = performance.now();
-
-        function easeOutExpo(t) { return t === 1 ? 1 : 1 - Math.pow(2, -10 * t); }
-
-        function update(now) {
-            var elapsed = now - start;
-            var progress = Math.min(elapsed / duration, 1);
-            el.textContent = Math.round(easeOutExpo(progress) * target);
-            if (progress < 1) requestAnimationFrame(update);
-        }
-        requestAnimationFrame(update);
-    }
-
-    // ---- Next Saturday Calculator ----
+    // ---- Next Saturday ----
     function initNextSaturday() {
         var el = document.getElementById('next-saturday');
         if (!el) return;
 
         var now = new Date();
-        var dayOfWeek = now.getDay();
-        var daysUntilSat = (6 - dayOfWeek) % 7;
+        var daysUntilSat = (6 - now.getDay()) % 7;
         if (daysUntilSat === 0 && now.getHours() >= 17) daysUntilSat = 7;
 
         var nextSat = new Date(now);
         nextSat.setDate(now.getDate() + daysUntilSat);
 
-        var month = nextSat.getMonth() + 1;
-        var day = nextSat.getDate();
-        var dayNames = ['\u65E5', '\u6708', '\u706B', '\u6C34', '\u6728', '\u91D1', '\u571F'];
-        el.textContent = '\u6B21\u56DE ' + month + '/' + day + '\uFF08' + dayNames[nextSat.getDay()] + '\uFF0913:30\u301C';
+        var dayNames = ['日', '月', '火', '水', '木', '金', '土'];
+        el.textContent = '次回は ' + (nextSat.getMonth() + 1) + '/' + nextSat.getDate() +
+            '（' + dayNames[nextSat.getDay()] + '）13:30〜16:30';
     }
 
-    // ---- Quick Exit ----
+    // ---- Quick exit (privacy) ----
     function initQuickExit() {
         var btn = document.getElementById('quick-exit');
         if (!btn) return;
@@ -347,71 +195,56 @@
         }
 
         btn.addEventListener('click', exit);
-
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape') exit();
         });
     }
 
-    // ---- Mobile Bottom Bar visibility ----
-    function initMobileBar() {
-        var bar = document.getElementById('mobile-bottom-bar');
+    // ---- Mobile bottom bar ----
+    function initBottomBar() {
+        var bar = document.getElementById('bottom-bar');
         if (!bar) return;
 
         var handler = throttle(function () {
-            if (window.scrollY > window.innerHeight * 0.5) {
-                bar.style.transform = 'translateY(0)';
-                bar.style.opacity = '1';
-            } else {
-                bar.style.transform = 'translateY(100%)';
-                bar.style.opacity = '0';
-            }
+            var nearBottom = window.innerHeight + window.scrollY > document.body.scrollHeight - 420;
+            bar.classList.toggle('visible', window.scrollY > window.innerHeight * 0.6 && !nearBottom);
         }, 100);
 
-        bar.style.transform = 'translateY(100%)';
-        bar.style.opacity = '0';
-        bar.style.transition = 'transform 0.3s ease, opacity 0.3s ease';
-
         window.addEventListener('scroll', handler, { passive: true });
+        handler();
     }
 
-    // ---- Performance: Pause when hidden ----
+    // ---- Pause ambient animations when tab hidden ----
     function initVisibilityHandler() {
         document.addEventListener('visibilitychange', function () {
             var state = document.hidden ? 'paused' : 'running';
-            document.querySelectorAll('.gradient-text, .orb, .orb-cta-1, .orb-cta-2').forEach(function (el) {
+            document.querySelectorAll('.blob, .lantern, .marquee-track, .float-chip').forEach(function (el) {
                 el.style.animationPlayState = state;
             });
         });
     }
 
-    // ---- Initialize Everything ----
+    // ---- Init ----
     function safeInit(fn) {
         try { fn(); } catch (e) {
             if (typeof console !== 'undefined' && console.error) {
-                console.error('Init error in ' + (fn.name || 'anonymous') + ':', e);
+                console.error('Init error:', e);
             }
         }
     }
 
     function init() {
-        var modules = [
-            initIcons,
+        [
             initNavbar,
             initMobileMenu,
             initReveal,
-            initSmoothScroll,
-            initTabs,
+            initAnchorFocus,
             initFAQ,
-            initCounters,
             initNextSaturday,
             initQuickExit,
-            initMobileBar,
+            initBottomBar,
             initVisibilityHandler
-        ];
-        for (var i = 0; i < modules.length; i++) {
-            safeInit(modules[i]);
-        }
+        ].forEach(safeInit);
     }
 
     if (document.readyState === 'loading') {
