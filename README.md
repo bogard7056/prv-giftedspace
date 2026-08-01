@@ -10,95 +10,106 @@
 
 ## 現在のバージョン
 
-**Design System v5.0 — "Pop & Warm"**
+**Design System v6.0 — "Blue Hour & Lantern"**
 
-任意団体らしいポップさと心理的安全性を両立した、ワールドクラスのNPOランディングページです。
+「誠実なブルー × 灯りのオレンジ」。設立趣旨の原体験を軸にしたストーリーテリング型の構成と、グローバルトレンド（エディトリアルタイポグラフィ／オーロラグラデーション／グレインテクスチャ／ベントグリッド／スクロール連動）を取り入れた、ワールドクラスのNPOランディングページです。
 
 ## 技術スタック
 
 | カテゴリ | 技術 |
 |---------|------|
-| マークアップ | HTML5（セマンティック + JSON-LD構造化データ） |
-| スタイリング | Tailwind CSS (CDN) + カスタムCSS Design System |
-| JavaScript | Vanilla JS（IntersectionObserver, スクロール連動アニメーション） |
-| アイコン | Lucide Icons (CDN) |
-| フォント | Noto Sans JP + Noto Serif JP (Google Fonts) |
-| ホスティング | 静的サイト（サーバー不要） |
+| マークアップ | HTML5（セマンティック + JSON-LD構造化データ + インラインSVGスプライト） |
+| スタイリング | フルカスタムCSS（フレームワーク不使用・CSSカスタムプロパティ・fluid type） |
+| JavaScript | Vanilla JS（IntersectionObserver, FAQ, モバイルメニュー, 次回開催日計算） |
+| アイコン | Lucide（ビルド時にSVGスプライトへインライン化。CDN依存なし） |
+| フォント | BIZ UDPゴシック（UDフォント）+ しっぽり明朝B1 + Zen丸ゴシック + Instrument Serif (Google Fonts) |
+| ホスティング | 静的サイト（サーバー・ビルド不要） |
+
+> v5.0 まで使用していた Tailwind CDN / Lucide CDN は廃止しました。外部依存は Google Fonts のみです。
 
 ## ディレクトリ構成
 
 ```
 prv-giftedspace/
-├── index.html                    # メインLPページ（12セクション構成）
+├── index.html                    # メインLPページ（10セクション構成 + SVGスプライト）
 ├── css/
-│   └── style.css                 # Design System v5.0（カスタムプロパティ・アニメーション・レスポンシブ）
+│   └── style.css                 # Design System v6.0（トークン・コンポーネント・ダークモード・レスポンシブ）
 ├── js/
-│   └── main.js                   # IntersectionObserver・スクロール連動・FAQ・モバイルメニュー
+│   └── main.js                   # ナビ・メニュー・リビール・FAQ・次回土曜計算・クイック退出
 ├── assets/
 │   ├── images/                   # 画像ファイル（hero-main.jpg）
 │   ├── fonts/                    # Webフォント
 │   └── icons/                    # アイコン
-├── docs/
-│   ├── design-guide.md           # デザインガイドライン
-│   ├── design-system-specification.md
-│   ├── frow-arch-plan.md
-│   ├── marketing-strategy.md
-│   ├── sns-marketing-plan.md
-│   └── story-map.md
+├── docs/                         # デザイン・マーケティング各種ドキュメント
 ├── project/
-│   ├── 20_notes/
-│   │   └── requirements.md       # 要件定義
-│   └── 30_proposal/
-│       ├── image-prompts.md      # 画像生成プロンプト（Midjourney + Nano Banana）
-│       └── visual-strategy.md    # ビジュアル戦略
+│   ├── 20_notes/requirements.md  # 要件定義（SSoT）
+│   └── 30_proposal/              # ビジュアル戦略・画像生成プロンプト
 ├── .gitignore
 └── README.md
 ```
 
-## LP構成（12セクション）
+## LP構成（ストーリーテリング型）
+
+感情ジャーニー: **共感 → 安心 → 信頼 → 行動**（「一歩、ここから。」）
 
 | # | セクション | 内容 |
 |---|-----------|------|
-| 1 | Hero | キャッチコピー「ここにいていいと思える場所」+ CTA |
-| 2 | Numbers | 実績数値（毎週土曜 / ¥500 / 見学無料 / 予約不要） |
-| 3 | About | 「ギフテッドスペースとは」概要説明 |
-| 4 | Empathy | タブ切替による共感メッセージ（本人向け / 保護者向け） |
-| 5 | Founder | 代表者ストーリー + 引用 |
-| 6 | Activities | 活動内容カード（バイブコーディング / ホームページ作成 / 談話 / ボードゲーム） |
-| 7 | PlayAssess | 認知特性アセスメント「PlayAssess」紹介 + 1日の流れタイムライン |
-| 8 | Promise | 5つの約束（安心・自由・尊重・秘密・つながり） |
-| 9 | Vision | ビジョンカード（3枚構成） |
-| 10 | FAQ | よくある質問（5問、アコーディオン） |
-| 11 | CTA | 最終アクション誘導（LINE相談 / 見学申込） |
-| 12 | Footer | コピーライト + 固定ボトムバー（モバイル） |
+| 1 | Hero | 「土曜日、家族以外のだれかと話せる場所。」+ アーチ型フォト + CTA 2系統 |
+| 2 | Marquee | アファメーションリボン（ここにいていい / なにもしなくていい …） |
+| 3 | Voices | 共感と課題提起。当事者・家族の「こえ」吹き出し + 代表ストーリーへの橋渡し |
+| 4 | Solution | 「スキルより先に、安心を。」提供価値3本柱（当事者目線 / 専門家連携 / 家族支援） |
+| 5 | Our Story | 代表メッセージ。スティッキー引用 + 5ノードのタイムライン（20代→25歳→気づき→開設→NPOへ） |
+| 6 | Program | 活動4種 + 開催情報パネル + 1日の流れ + 参加までの3ステップ |
+| 7 | PlayAssess | ボードゲーム認知特性アセスメント紹介（4ステップ） |
+| 8 | Promise | 5つの約束（安心・自由・秘密・尊重・ペース） |
+| 9 | Trust & Vision | NPO法人化への決意 + 連携先 + 3フェーズロードマップ |
+| 10 | FAQ / Contact | アコーディオン6問 + 夜空の最終CTA（次回開催日動的表示 / LINE準備中） |
 
 ## デザインシステム
 
-### カラーパレット
+### カラーパレット — "Blue Hour & Lantern"
 
 | 名前 | 用途 | 値 |
 |------|------|-----|
-| Sage Green | プライマリ（信頼・安心） | `#6B8F71` |
-| Terra Cotta | アクセント（温もり・行動） | `#C4856A` |
-| Sand | サーフェス | `#F0EBE3` |
-| Off White | 背景 | `#FAF8F5` |
+| Blue 500 | プライマリ（誠実・信頼） | `#4A7FA8` |
+| Orange 500 | CTA・アクセント（温もり・行動） | `#C97240` |
+| Teal 400 | PlayAssess | `#3FA8A0` |
+| Ivory | 背景 | `#FAF7F1` |
+| Beige | サーフェス | `#F3EDE3` |
+| Night | 最終CTA・フッター | `#14243A` |
+
+### タイポグラフィ
+
+- **本文**: BIZ UDPゴシック（モリサワのユニバーサルデザインフォント）
+- **見出し**: しっぽり明朝B1（エディトリアルな縦組み・大型見出し）
+- **アクセント**: Instrument Serif Italic（英語のセクションラベル・ゴーストワード）
 
 ### 主な演出
 
-- **浮遊オーブ** — 背景に漂うグラデーション円（sage/terra/sand）
-- **Breathing CTA** — 呼吸のように脈動するボタンアニメーション
-- **スクロール連動** — IntersectionObserver によるフェードイン・スライドイン
-- **ダークモード対応** — `prefers-color-scheme: dark` 完全対応
-- **印刷対応** — `@media print` スタイル
+- **オーロラブロブ** — ヒーロー背景に漂うブルー/オレンジ/ティールのグラデーション
+- **フィルムグレイン** — 全面の微細ノイズテクスチャ（温かみの演出）
+- **ゴーストワード** — セクション背景の大型イタリックセリフ（third place / voices / our story …）
+- **マーキー** — アファメーションが流れるリボン
+- **マーカーハイライト** — 見出しキーワードへのオレンジ蛍光アンダーライン
+- **縦書きアクセント** — ヒーロー右端「自分らしく、いられる場所。」
+- **夜空の最終CTA** — 星空 + ランタンの灯りのグラデーション
+- **Breathing CTA / スクロールリビール** — 呼吸するボタン、IntersectionObserver
+- **ダークモード** — `prefers-color-scheme: dark` 完全対応（トークンレベルで反転）
+- **印刷対応** — `@media print`
+
+### アクセシビリティ
+
+- WCAG 2.1 AA 準拠（コントラスト・フォーカスリング・タッチターゲット44px以上）
+- スキップリンク / クイック退出ボタン（Escキー対応）
+- `prefers-reduced-motion` 完全対応（全アニメーション停止）
+- FAQ・モバイルメニューのARIA / キーボード操作 / フォーカストラップ
+- `no-js` フォールバック（JS無効でも全コンテンツ表示）
 
 ### レスポンシブ対応
 
-- **iPhone SE (375px)** — 最小対応幅、`@media (max-width: 380px)`
-- **スマートフォン (640px)** — `@media (max-width: 640px)` セクションパディング縮小
-- **タブレット (768px)** — オーブ縮小・透過度調整
-- **タッチデバイス** — `@media (hover: none)` でホバー無効化、`:active` に置換
-- **WCAG 2.1 AA** — タッチターゲット最小44px / CTA 48px
-- **Safe Area** — `env(safe-area-inset-bottom)` 対応
+- 〜380px（iPhone SE）/ 〜640px（スマートフォン）/ 〜960px（タブレット）/ デスクトップ
+- タッチデバイスではホバー変形を無効化、`:active` に置換
+- Safe Area（`env(safe-area-inset-bottom)`）対応・モバイル固定CTAバー
 
 ## ローカルでの確認方法
 
@@ -115,22 +126,22 @@ open index.html
 
 ## 開発履歴
 
-| コミット | 内容 |
+| バージョン | 内容 |
 |---------|------|
-| `dd96341` | Initial commit — 初期LP構築 |
-| `587ef52` | v5.0 Pop & Warm redesign — ワールドクラスNPO LP + Nano Banana画像プロンプト |
-| `1c01322` | モバイル/レスポンシブ全面改善（iPhone SE〜タブレット） |
-| `2368176` | .gitignore に .agent/ 追加 |
+| v1.0 | 初期LP構築 |
+| v5.0 | Pop & Warm redesign（Tailwind CDN + 浮遊オーブ） |
+| v6.0 | **Blue Hour & Lantern** — ストーリーテリング型へ全面刷新。フルカスタムCSS化・CDN依存排除・UDフォント採用 |
 
 ## 今後の課題
 
 - [ ] 実写写真の差し替え（現在はプレースホルダー画像）
 - [ ] OG画像の作成・設定
 - [ ] ファビコン設定
-- [ ] Tailwind CSS 本番ビルド（CDN → npx tailwindcss）
-- [ ] 参加者の声セクション追加
+- [ ] 連携先（ふなばし地域若者サポートステーション等）の名称・掲載可否の最終確認
+- [ ] 参加者・ご家族の声セクション追加（掲載許可が取れ次第）
 - [ ] Google Analytics / Search Console 導入
 - [ ] お問い合わせフォーム実装（Google Forms or Formspree）
+- [ ] LINE公式アカウント開設後のリンク差し替え
 
 ---
 
